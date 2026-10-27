@@ -9,8 +9,8 @@ const CASES: { num: string; title: string; tools: string; severity: Severity; fe
   { num: '02', title: 'Cliente A vê os dados do cliente B trocando o ID na URL', tools: 'Qualquer stack', severity: 'CRÍTICA' },
   { num: '03', title: 'Rota de admin protegida só na tela, aberta pela API', tools: 'Qualquer stack', severity: 'CRÍTICA' },
   { num: '04', title: 'Trocar “user” por “admin” no token e virar administrador', tools: 'Login feito pela IA · JWT', severity: 'CRÍTICA' },
+  { num: '05', title: 'Login feito do zero: senha legível no banco e sessão que nunca expira', tools: 'Login criado pela IA', severity: 'CRÍTICA' },
   { num: '06', title: 'Chave da OpenAI ou da Anthropic exposta no navegador', tools: 'Apps com IA · Front-end', severity: 'CRÍTICA' },
-  { num: '07', title: 'Rota de IA sem limite: a fatura explode da noite para o dia', tools: 'Custos · Rate limit', severity: 'ALTA' },
 ];
 
 export default function Home() {
