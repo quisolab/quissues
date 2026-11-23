@@ -7,3 +7,7 @@ next-env.d.ts
 .env*.local
 npm-debug.log*
 .DS_Store
+
+# O projeto usa npm (package-lock.json); lockfiles de outros gerenciadores ficam de fora.
+pnpm-lock.yaml
+yarn.lock

@@ -13,7 +13,7 @@ export default function Privacidade() {
       <Nav />
       <main className="prose">
         <h1>Política de Privacidade</h1>
-        <p className="updated">Última atualização: 26 de outubro de 2026</p>
+        <p className="updated">Última atualização: 23 de novembro de 2026</p>
 
         <p>
           O Quissues é um projeto da Quiso Lab (Quissumua Cardoso Soluções Tecnológicas LTDA), responsável pelo tratamento
@@ -23,28 +23,47 @@ export default function Privacidade() {
         <h2>Quais dados coletamos</h2>
         <ul>
           <li>
-            <strong>Lista de espera:</strong> seu e-mail e se você é vibe coder ou dev.
+            <strong>Receber casos novos:</strong> seu e-mail e se você é vibe coder ou dev.
           </li>
           <li>
             <strong>Relato de problema:</strong> a ferramenta que você usa, a descrição do problema, seu e-mail (opcional) e
             se você autoriza a publicação anônima do relato.
           </li>
           <li>
+            <strong>Comentários:</strong> o texto do comentário e, se você quiser, um nome para exibir.
+          </li>
+          <li>
+            <strong>Seguir um problema:</strong> seu e-mail e o problema que você quer acompanhar.
+          </li>
+          <li>
+            <strong>“Aconteceu comigo também”:</strong> para contar um voto por pessoa (e permitir desfazer), guardamos um código irreversível
+            (hash) gerado a partir do seu endereço IP, diferente para cada problema, enquanto o voto existir. Não guardamos o
+            IP em si e esse código não permite saber quem votou.
+          </li>
+          <li>
             <strong>Prevenção de abuso:</strong> um código irreversível (hash) gerado a partir do seu endereço IP, guardado
             por no máximo um dia. Não guardamos o IP em si.
           </li>
         </ul>
-        <p>Não usamos cookies de rastreamento nem ferramentas de publicidade.</p>
+        <p>
+          Não usamos cookies de rastreamento nem ferramentas de publicidade. O único cookie do site é o de login da equipe de
+          moderação.
+        </p>
 
         <h2>Para que usamos</h2>
         <ul>
-          <li>Enviar casos novos e novidades do Quissues para quem entrou na lista.</li>
+          <li>Enviar casos novos e novidades do Quissues para quem pediu para receber.</li>
+          <li>Avisar quem segue um problema quando ele virar caso completo.</li>
+          <li>
+            Publicar os comentários, com o nome informado ou como anônimo. Podemos remover comentários que exponham dados
+            ou desrespeitem outras pessoas.
+          </li>
           <li>Escolher os problemas que viram casos e avisar quem enviou o relato, quando houver e-mail.</li>
           <li>Publicar o relato de forma anônima, apenas quando você autorizar, sem dados que identifiquem você ou seu app.</li>
           <li>Proteger o site contra spam e uso abusivo.</li>
         </ul>
         <p>
-          As bases legais são o seu consentimento (lista de espera, contato e publicação do relato) e o legítimo interesse
+          As bases legais são o seu consentimento (envio de casos, avisos, publicação do relato e dos comentários) e o legítimo interesse
           (segurança do site). Não vendemos nem compartilhamos seus dados para marketing de terceiros.
         </p>
 
@@ -56,7 +75,8 @@ export default function Privacidade() {
 
         <h2>Por quanto tempo</h2>
         <p>
-          Mantemos seu e-mail enquanto você estiver na lista e os relatos enquanto forem úteis para o projeto. Você pode
+          Mantemos seu e-mail enquanto você quiser receber os casos ou acompanhar um problema, e os relatos e comentários
+          enquanto forem úteis para o projeto. Você pode
           pedir a exclusão a qualquer momento.
         </p>
 

@@ -13,7 +13,10 @@ export function getPool(): Pool {
   if (!globalThis.__quissuesPool) {
     globalThis.__quissuesPool = new Pool({
       connectionString: url,
-      max: 5,
+      max: Number(process.env.DATABASE_POOL_MAX) || 5,
+      // Banco fora do ar: falha em 5 s com uma mensagem, em vez de deixar a página pendurada.
+      connectionTimeoutMillis: 5000,
+      query_timeout: 15000,
       ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
     });
   }

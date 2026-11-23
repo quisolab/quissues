@@ -18,7 +18,7 @@ export function WaitlistForm() {
   if (state.status === 'success') {
     return (
       <div className="form form--dark" id="lista" role="status">
-        <h3 className="form__title">Lista de espera</h3>
+        <h3 className="form__title">Receber casos novos</h3>
         <p className="form__success">{state.message}</p>
       </div>
     );
@@ -26,8 +26,8 @@ export function WaitlistForm() {
 
   return (
     <form action={action} onSubmit={onSubmit} className="form form--dark" id="lista" aria-labelledby="lista-t" noValidate>
-      <h3 className="form__title" id="lista-t">Lista de espera</h3>
-      <p className="form__lead">Receba os casos novos por e-mail e acesso antecipado à comunidade.</p>
+      <h3 className="form__title" id="lista-t">Receber casos novos</h3>
+      <p className="form__lead">Um e-mail quando sair caso completo, com teste, correção e prompt pronto.</p>
 
       <div className="field">
         <label htmlFor="email-lista">Seu e-mail</label>
@@ -63,10 +63,10 @@ export function WaitlistForm() {
       {state.status === 'error' && state.message && <p className="form__error" role="alert">{state.message}</p>}
 
       <p className="form__legal">
-        Ao entrar, você concorda com a <a href="/privacidade">Política de Privacidade</a>. Sem spam; saia quando quiser.
+        Ao assinar, você concorda com a <a href="/privacidade">Política de Privacidade</a>. Sem spam; saia quando quiser.
       </p>
       <button type="submit" className="btn btn--accent form__submit" disabled={pending}>
-        {pending ? 'Enviando…' : 'Entrar na lista'}
+        {pending ? 'Enviando…' : 'Quero receber'}
       </button>
     </form>
   );
