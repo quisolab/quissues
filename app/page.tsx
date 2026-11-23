@@ -5,21 +5,20 @@ import { WaitlistForm } from './components/WaitlistForm';
 import { ProblemCard } from './components/ProblemCard';
 import { listPublicProblems } from '@/lib/problems';
 
-type Severity = 'CRÍTICA' | 'ALTA';
-
-const CASES: { num: string; title: string; tools: string; severity: Severity; featured?: boolean }[] = [
-  { num: '01', title: 'Qualquer um lê e altera meu banco: RLS desativada no Supabase', tools: 'Supabase · Lovable · Bolt', severity: 'CRÍTICA', featured: true },
-  { num: '02', title: 'Cliente A vê os dados do cliente B trocando o ID na URL', tools: 'Qualquer stack', severity: 'CRÍTICA' },
-  { num: '03', title: 'Rota de admin protegida só na tela, aberta pela API', tools: 'Qualquer stack', severity: 'CRÍTICA' },
-  { num: '04', title: 'Trocar “user” por “admin” no token e virar administrador', tools: 'Login feito pela IA · JWT', severity: 'CRÍTICA' },
-  { num: '05', title: 'Login feito do zero: senha legível no banco e sessão que nunca expira', tools: 'Login criado pela IA', severity: 'CRÍTICA' },
-  { num: '06', title: 'Chave da OpenAI ou da Anthropic exposta no navegador', tools: 'Apps com IA · Front-end', severity: 'CRÍTICA' },
+// Casos completos em produção: títulos curtos para a faixa da landing.
+const CASES: { num: string; title: string }[] = [
+  { num: '01', title: 'Banco aberto: RLS desativada no Supabase' },
+  { num: '02', title: 'Cliente A vê dados do cliente B trocando o ID na URL' },
+  { num: '03', title: 'Rota de admin protegida só na tela' },
+  { num: '04', title: 'Virar admin editando o token' },
+  { num: '05', title: 'Senha legível no banco e sessão que nunca expira' },
+  { num: '06', title: 'Chave da OpenAI ou da Anthropic exposta no navegador' },
 ];
 
 async function latestProblems() {
   // A landing continua no ar mesmo se o banco estiver fora.
   try {
-    return await listPublicProblems('votos', 3);
+    return await listPublicProblems('votos', 6);
   } catch (err) {
     console.error('[home] problemas', err);
     return [];
@@ -158,61 +157,61 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Casos */}
-        <section className="section section--paper-2" id="casos" aria-labelledby="casos-t">
+        {/* Da comunidade */}
+        <section className="section section--paper-2" id="comunidade" aria-labelledby="comunidade-t">
           <div className="container">
             <div className="cases-head">
               <div className="section-head">
-                <p className="kicker">Primeiros casos</p>
-                <h2 className="h2" id="casos-t">
-                  As falhas que mais derrubam apps feitos com IA
+                <p className="kicker">Da comunidade</p>
+                <h2 className="h2" id="comunidade-t">
+                  Aconteceu com alguém. Aconteceu com você?
                 </h2>
               </div>
-              <p>
-                <a href="#lista">Receba por e-mail</a> quando cada caso completo sair.
-              </p>
-            </div>
-            <ul className="cases">
-              {CASES.map((c) => (
-                <li key={c.num} className={`case${c.featured ? ' case--featured' : ''}`}>
-                  <div className="case__meta">
-                    <span className="case__num">#{c.num}</span>
-                    <span className={`badge ${c.severity === 'CRÍTICA' ? 'badge--ink' : 'badge--outline'}`}>
-                      {c.severity}
-                    </span>
-                  </div>
-                  <h3>{c.title}</h3>
-                  <p className="case__tools">{c.tools}</p>
-                  <span className="case__soon">Em breve</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* Da comunidade */}
-        {problems.length > 0 && (
-          <section className="section" id="comunidade" aria-labelledby="comunidade-t">
-            <div className="container">
-              <div className="cases-head">
-                <div className="section-head">
-                  <p className="kicker">Da comunidade</p>
-                  <h2 className="h2" id="comunidade-t">
-                    Aconteceu com alguém. Aconteceu com você?
-                  </h2>
-                </div>
+              {problems.length > 0 && (
                 <p>
                   <Link href="/problemas">Ver todos os problemas</Link>
                 </p>
-              </div>
+              )}
+            </div>
+            {problems.length > 0 ? (
               <ul className="cases">
                 {problems.map((p) => (
                   <ProblemCard key={p.id} p={p} />
                 ))}
               </ul>
+            ) : (
+              <div className="empty">
+                <h3>Os primeiros relatos estão chegando.</h3>
+                <p>
+                  Travou em algo que a IA criou? <a href="#participe">Conte para a gente</a> e ajude quem vem depois.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Casos em produção */}
+        <section className="section section--ink cases-strip" id="casos" aria-labelledby="casos-t">
+          <div className="container cases-strip__inner">
+            <div className="cases-strip__copy">
+              <p className="kicker">Casos completos · em produção</p>
+              <h2 className="cases-strip__title" id="casos-t">
+                Os relatos mais comuns viram casos com teste, correção e prompt pronto.
+              </h2>
+              <a href="#lista" className="btn btn--accent btn--sm">
+                Receber por e-mail quando sair
+              </a>
             </div>
-          </section>
-        )}
+            <ol className="cases-strip__list">
+              {CASES.map((c) => (
+                <li key={c.num}>
+                  <span className="cases-strip__num">#{c.num}</span>
+                  <span>{c.title}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
 
         {/* Para quem */}
         <section className="section" aria-labelledby="quem-t">
