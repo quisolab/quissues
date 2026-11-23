@@ -80,7 +80,7 @@ export function ProblemForm() {
       </div>
 
       <label className="choice choice--light">
-        <input type="checkbox" name="autoriza" /> Autorizo publicar meu relato de forma anônima, sem dados do meu app.
+        <input type="checkbox" name="autoriza" /> Autorizo publicar meu relato de forma anônima em Problemas, depois de revisado e sem dados do meu app.
       </label>
 
       <div className="hp" aria-hidden="true">

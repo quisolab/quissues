@@ -2,8 +2,13 @@
 
 Falhas reais de quem desenvolve com IA — com teste rápido, correção e prompt pronto. By Quiso Lab.
 
-Esta é a **Fase 0** (validação): landing page com lista de espera e formulário "Contar meu problema".
-Na Fase 1, este mesmo projeto vira a plataforma (páginas de caso, busca, comunidade).
+Landing page com "Receber casos novos" (e-mail) e "Contar meu problema", e a área pública **Problemas**:
+
+- `/problemas` e `/problemas/[id]`: relatos publicados, com "Aconteceu comigo também", comentários e "Seguir por e-mail".
+- Um relato só aparece se a pessoa autorizou **e** a moderação publicou (com título e texto revisados).
+- Comentários só aparecem depois de aprovados.
+- `/admin`: moderação protegida por `ADMIN_PASSWORD` (cookie assinado, 12 h). Revisa relatos e comentários, muda status
+  e mostra os e-mails de quem segue cada problema (o aviso por e-mail ainda é manual).
 
 ## Stack
 
@@ -22,6 +27,7 @@ Na Fase 1, este mesmo projeto vira a plataforma (páginas de caso, busca, comuni
    | --- | --- |
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (referência ao banco, rede privada) |
    | `IP_HASH_SALT` | um texto longo e aleatório (ex.: gerado por um gerenciador de senhas) |
+   | `ADMIN_PASSWORD` | senha da moderação em `/admin` (12+ caracteres) |
    | `NEXT_PUBLIC_SITE_URL` | `https://quissues.com` (ou o domínio `.up.railway.app` enquanto não houver domínio) |
 
 4. **Settings → Networking → Generate Domain** para ter um endereço público na hora.
@@ -31,13 +37,17 @@ Na Fase 1, este mesmo projeto vira a plataforma (páginas de caso, busca, comuni
 O Railway detecta o Next.js e roda `npm run build` e `npm start`. O `start` aplica o esquema do banco
 (`db/schema.sql`, idempotente) antes de subir o servidor, então não há passo manual de migração.
 
-## Ver os inscritos e relatos
+## Ver inscritos, relatos e comentários
 
-No Railway, abra o serviço **Postgres → Data**. Tabelas:
+Use a moderação em `/admin`, ou no Railway abra o serviço **Postgres → Data**. Tabelas:
 
-- `waitlist` — e-mail e perfil (vibe coder ou dev)
+- `waitlist` — quem pediu para receber casos novos: e-mail e perfil (vibe coder ou dev)
 - `problem_reports` — ferramenta, relato, e-mail opcional, autorização de publicar e `status`
   (`novo`, `em_analise`, `virou_caso`, `descartado`)
+  e, se publicado, `titulo`, `texto_publico` e `publicado_em`
+- `problem_votes` — "Aconteceu comigo também" (hash de IP por problema)
+- `problem_comments` — comentários (`pendente`, `aprovado`, `rejeitado`)
+- `problem_follows` — e-mails de quem segue um problema
 - `submission_log` — só hashes de IP para o rate limit, apagados após 1 dia
 
 ## Rodar localmente

@@ -1,6 +1,8 @@
 import { Nav, Footer } from './components/SiteChrome';
 import { ProblemForm } from './components/ProblemForm';
 import { WaitlistForm } from './components/WaitlistForm';
+import { ProblemCard } from './components/ProblemCard';
+import { listPublicProblems } from '@/lib/problems';
 
 type Severity = 'CRÍTICA' | 'ALTA';
 
@@ -13,7 +15,18 @@ const CASES: { num: string; title: string; tools: string; severity: Severity; fe
   { num: '06', title: 'Chave da OpenAI ou da Anthropic exposta no navegador', tools: 'Apps com IA · Front-end', severity: 'CRÍTICA' },
 ];
 
-export default function Home() {
+async function latestProblems() {
+  // A landing continua no ar mesmo se o banco estiver fora.
+  try {
+    return await listPublicProblems('votos', 3);
+  } catch (err) {
+    console.error('[home] problemas', err);
+    return [];
+  }
+}
+
+export default async function Home() {
+  const problems = await latestProblems();
   return (
     <>
       <Nav />
@@ -23,7 +36,7 @@ export default function Home() {
           <div className="grid-texture" aria-hidden="true" />
           <div className="container hero__inner">
             <div className="hero__copy">
-              <p className="kicker">Beta · para quem constrói com IA</p>
+              <p className="kicker">Para quem constrói com IA</p>
               <h1 className="h1" id="hero-t">
                 O erro que a IA colocou no seu app já aconteceu com outra pessoa.
               </h1>
@@ -32,11 +45,11 @@ export default function Home() {
                 traz o teste para saber se você tem o problema, a correção e o prompt pronto para colar na sua IA.
               </p>
               <div className="hero__actions">
-                <a href="#lista" className="btn btn--accent">
-                  Entrar na lista de espera
-                </a>
-                <a href="#participe" className="btn btn--ghost">
+                <a href="#participe" className="btn btn--accent">
                   Contar meu problema
+                </a>
+                <a href="/problemas" className="btn btn--ghost">
+                  Ver problemas da comunidade
                 </a>
               </div>
             </div>
@@ -155,7 +168,7 @@ export default function Home() {
                 </h2>
               </div>
               <p>
-                Os casos completos chegam primeiro para <a href="#lista">quem está na lista</a>.
+                <a href="#lista">Receba por e-mail</a> quando cada caso completo sair.
               </p>
             </div>
             <ul className="cases">
@@ -175,6 +188,30 @@ export default function Home() {
             </ul>
           </div>
         </section>
+
+        {/* Da comunidade */}
+        {problems.length > 0 && (
+          <section className="section" id="comunidade" aria-labelledby="comunidade-t">
+            <div className="container">
+              <div className="cases-head">
+                <div className="section-head">
+                  <p className="kicker">Da comunidade</p>
+                  <h2 className="h2" id="comunidade-t">
+                    Aconteceu com alguém. Aconteceu com você?
+                  </h2>
+                </div>
+                <p>
+                  <a href="/problemas">Ver todos os problemas</a>
+                </p>
+              </div>
+              <ul className="cases">
+                {problems.map((p) => (
+                  <ProblemCard key={p.id} p={p} />
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         {/* Para quem */}
         <section className="section" aria-labelledby="quem-t">
@@ -214,8 +251,8 @@ export default function Home() {
                 Travou em algo que a IA criou? Conte para a gente.
               </h2>
               <p>
-                Os problemas que mais aparecem viram casos completos. Se o seu for escolhido, avisamos você quando a solução
-                sair.
+                Com a sua autorização, publicamos o relato revisado em <a href="/problemas">Problemas</a>, onde outras pessoas
+                dizem se aconteceu com elas também e comentam como resolveram. Os mais comuns viram casos completos.
               </p>
             </div>
             <div className="forms">

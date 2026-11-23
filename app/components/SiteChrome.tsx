@@ -20,12 +20,15 @@ export function Nav() {
           <a href="/#casos" className="nav__secondary">
             Casos
           </a>
+          <a href="/problemas">Problemas</a>
           <a href="/#como-funciona" className="nav__secondary">
             Como funciona
           </a>
-          <a href="/#participe">Enviar problema</a>
+          <a href="/#participe" className="nav__secondary">
+            Enviar problema
+          </a>
           <a href="/#lista" className="btn btn--accent btn--sm">
-            Entrar na lista
+            Receber casos
           </a>
         </div>
       </nav>

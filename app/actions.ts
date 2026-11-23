@@ -2,8 +2,10 @@
 
 import { z } from 'zod';
 import { getPool } from '@/lib/db';
+import { revalidatePath } from 'next/cache';
 import { checkRateLimit } from '@/lib/ratelimit';
 import { FERRAMENTAS } from '@/lib/constants';
+import { isPublicProblem, parseProblemId, voterHash } from '@/lib/problems';
 
 export type FormState = {
   status: 'idle' | 'success' | 'error';
@@ -45,7 +47,7 @@ const GENERIC_ERROR = 'Não foi possível enviar agora. Tente de novo em alguns 
 const RATE_LIMITED = 'Muitos envios em pouco tempo. Tente de novo mais tarde.';
 
 export async function joinWaitlist(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (isBot(formData)) return { status: 'success', message: 'Pronto! Você está na lista.' };
+  if (isBot(formData)) return { status: 'success', message: 'Pronto! Vamos avisar quando sair caso novo.' };
 
   const parsed = waitlistSchema.safeParse({
     email: String(formData.get('email') ?? '').trim().toLowerCase(),
@@ -61,7 +63,7 @@ export async function joinWaitlist(_prev: FormState, formData: FormData): Promis
       [parsed.data.email, parsed.data.perfil],
     );
     // Mesma resposta para e-mail novo ou repetido: não revela quem já está na lista.
-    return { status: 'success', message: 'Pronto! Você está na lista. Vamos avisar quando sair caso novo.' };
+    return { status: 'success', message: 'Pronto! Vamos avisar no seu e-mail quando sair caso novo.' };
   } catch (err) {
     console.error('[waitlist]', err);
     return { status: 'error', message: GENERIC_ERROR };
@@ -89,12 +91,102 @@ export async function reportProblem(_prev: FormState, formData: FormData): Promi
     );
     return {
       status: 'success',
-      message: email
-        ? 'Recebemos o seu relato. Se ele virar caso, avisamos no seu e-mail.'
-        : 'Recebemos o seu relato. Obrigado por contribuir!',
+      message: autoriza
+        ? 'Recebemos o seu relato. Depois de revisado, ele aparece em Problemas para outras pessoas.'
+        : email
+          ? 'Recebemos o seu relato. Se ele virar caso, avisamos no seu e-mail.'
+          : 'Recebemos o seu relato. Obrigado por contribuir!',
     };
   } catch (err) {
     console.error('[problem]', err);
+    return { status: 'error', message: GENERIC_ERROR };
+  }
+}
+
+// ---------- Interação com problemas publicados ----------
+
+const commentSchema = z.object({
+  autor: z.string().trim().max(60, { error: 'Use no máximo 60 caracteres.' }),
+  texto: z
+    .string()
+    .trim()
+    .min(10, { error: 'Escreva pelo menos 10 caracteres.' })
+    .max(2000, { error: 'Use no máximo 2.000 caracteres.' }),
+});
+
+const followSchema = z.object({
+  email: z.email({ error: 'Informe um e-mail válido.' }).max(254),
+});
+
+async function publicProblemFrom(formData: FormData): Promise<number | null> {
+  const id = parseProblemId(String(formData.get('problemId') ?? ''));
+  if (!id || !(await isPublicProblem(id))) return null;
+  return id;
+}
+
+export async function voteProblem(_prev: FormState, formData: FormData): Promise<FormState> {
+  try {
+    const id = await publicProblemFrom(formData);
+    if (!id) return { status: 'error', message: 'Problema não encontrado.' };
+    if (!(await checkRateLimit('vote'))) return { status: 'error', message: RATE_LIMITED };
+    await getPool().query(
+      'insert into problem_votes (problem_id, voter_hash) values ($1, $2) on conflict do nothing',
+      [id, await voterHash(id)],
+    );
+    revalidatePath(`/problemas/${id}`);
+    revalidatePath('/problemas');
+    return { status: 'success' };
+  } catch (err) {
+    console.error('[vote]', err);
+    return { status: 'error', message: GENERIC_ERROR };
+  }
+}
+
+export async function commentProblem(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (isBot(formData)) return { status: 'success', message: 'Recebemos o seu comentário.' };
+
+  const parsed = commentSchema.safeParse({
+    autor: String(formData.get('autor') ?? ''),
+    texto: String(formData.get('texto') ?? ''),
+  });
+  if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error) };
+
+  try {
+    const id = await publicProblemFrom(formData);
+    if (!id) return { status: 'error', message: 'Problema não encontrado.' };
+    if (!(await checkRateLimit('comment'))) return { status: 'error', message: RATE_LIMITED };
+    await getPool().query('insert into problem_comments (problem_id, autor, texto) values ($1, $2, $3)', [
+      id,
+      parsed.data.autor || null,
+      parsed.data.texto,
+    ]);
+    return {
+      status: 'success',
+      message: 'Recebemos o seu comentário. Ele aparece aqui depois de revisado, normalmente em até um dia útil.',
+    };
+  } catch (err) {
+    console.error('[comment]', err);
+    return { status: 'error', message: GENERIC_ERROR };
+  }
+}
+
+export async function followProblem(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (isBot(formData)) return { status: 'success', message: 'Pronto! Avisamos quando virar caso.' };
+
+  const parsed = followSchema.safeParse({ email: String(formData.get('email') ?? '').trim().toLowerCase() });
+  if (!parsed.success) return { status: 'error', fieldErrors: fieldErrors(parsed.error) };
+
+  try {
+    const id = await publicProblemFrom(formData);
+    if (!id) return { status: 'error', message: 'Problema não encontrado.' };
+    if (!(await checkRateLimit('follow'))) return { status: 'error', message: RATE_LIMITED };
+    await getPool().query(
+      'insert into problem_follows (problem_id, email) values ($1, $2) on conflict do nothing',
+      [id, parsed.data.email],
+    );
+    return { status: 'success', message: 'Pronto! Avisamos no seu e-mail quando este problema virar caso.' };
+  } catch (err) {
+    console.error('[follow]', err);
     return { status: 'error', message: GENERIC_ERROR };
   }
 }

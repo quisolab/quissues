@@ -13,7 +13,7 @@ export function getPool(): Pool {
   if (!globalThis.__quissuesPool) {
     globalThis.__quissuesPool = new Pool({
       connectionString: url,
-      max: 5,
+      max: Number(process.env.DATABASE_POOL_MAX) || 5,
       ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
     });
   }
