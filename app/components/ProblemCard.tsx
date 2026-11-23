@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { STATUS_LABEL, formatDate, type PublicProblem } from '@/lib/problems';
 
 function excerpt(text: string, max = 180): string {
@@ -14,9 +15,9 @@ export function ProblemCard({ p }: { p: PublicProblem }) {
         {p.status === 'virou_caso' && <span className="badge badge--ok">{STATUS_LABEL.virou_caso}</span>}
       </div>
       <h3>
-        <a href={`/problemas/${p.id}`} className="problem-card__link">
+        <Link href={`/problemas/${p.id}`} className="problem-card__link">
           {p.titulo || excerpt(p.texto, 80)}
-        </a>
+        </Link>
       </h3>
       <p className="problem-card__excerpt">{excerpt(p.texto)}</p>
       <p className="problem-card__stats">

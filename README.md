@@ -6,8 +6,9 @@ Landing page com "Receber casos novos" (e-mail) e "Contar meu problema", e a ár
 
 - `/problemas` e `/problemas/[id]`: relatos publicados, com "Aconteceu comigo também", comentários e "Seguir por e-mail".
 - Um relato só aparece se a pessoa autorizou **e** a moderação publicou (com título e texto revisados).
-- Comentários só aparecem depois de aprovados.
-- `/admin`: moderação protegida por `ADMIN_PASSWORD` (cookie assinado, 12 h). Revisa relatos e comentários, muda status
+- Comentários saem publicados na hora; a moderação pode remover em `/admin`.
+- "Aconteceu comigo também" pode ser desfeito clicando de novo.
+- `/admin`: moderação protegida por `ADMIN_PASSWORD` (cookie assinado, 12 h). Revisa relatos, remove comentários, muda status
   e mostra os e-mails de quem segue cada problema (o aviso por e-mail ainda é manual).
 
 ## Stack

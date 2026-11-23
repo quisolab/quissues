@@ -36,7 +36,7 @@ export default function Privacidade() {
             <strong>Seguir um problema:</strong> seu e-mail e o problema que você quer acompanhar.
           </li>
           <li>
-            <strong>“Aconteceu comigo também”:</strong> para contar um voto por pessoa, guardamos um código irreversível
+            <strong>“Aconteceu comigo também”:</strong> para contar um voto por pessoa (e permitir desfazer), guardamos um código irreversível
             (hash) gerado a partir do seu endereço IP, diferente para cada problema, enquanto o voto existir. Não guardamos o
             IP em si e esse código não permite saber quem votou.
           </li>
@@ -54,7 +54,10 @@ export default function Privacidade() {
         <ul>
           <li>Enviar casos novos e novidades do Quissues para quem pediu para receber.</li>
           <li>Avisar quem segue um problema quando ele virar caso completo.</li>
-          <li>Publicar comentários depois de revisados, com o nome informado ou como anônimo.</li>
+          <li>
+            Publicar os comentários, com o nome informado ou como anônimo. Podemos remover comentários que exponham dados
+            ou desrespeitem outras pessoas.
+          </li>
           <li>Escolher os problemas que viram casos e avisar quem enviou o relato, quando houver e-mail.</li>
           <li>Publicar o relato de forma anônima, apenas quando você autorizar, sem dados que identifiquem você ou seu app.</li>
           <li>Proteger o site contra spam e uso abusivo.</li>

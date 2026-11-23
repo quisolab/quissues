@@ -27,7 +27,15 @@ type Report = {
   seguidores: string[];
 };
 
-type PendingComment = { id: number; problem_id: number; titulo: string | null; autor: string | null; texto: string; created_at: Date };
+type RecentComment = {
+  id: number;
+  problem_id: number;
+  titulo: string | null;
+  autor: string | null;
+  texto: string;
+  status: 'pendente' | 'aprovado';
+  created_at: Date;
+};
 
 async function loadData() {
   await connection();
@@ -41,10 +49,10 @@ async function loadData() {
   const [pending, published, comments] = await Promise.all([
     pool.query<Report>(`${reportSelect} where r.publicado_em is null and r.status in ('novo', 'em_analise') order by r.created_at desc limit 200`),
     pool.query<Report>(`${reportSelect} where r.publicado_em is not null order by r.publicado_em desc limit 200`),
-    pool.query<PendingComment>(
-      `select c.id::int as id, c.problem_id::int as problem_id, r.titulo, c.autor, c.texto, c.created_at
+    pool.query<RecentComment>(
+      `select c.id::int as id, c.problem_id::int as problem_id, r.titulo, c.autor, c.texto, c.status, c.created_at
          from problem_comments c join problem_reports r on r.id = c.problem_id
-        where c.status = 'pendente' order by c.created_at asc limit 200`,
+        where c.status in ('pendente', 'aprovado') order by c.created_at desc limit 100`,
     ),
   ]);
   return { pending: pending.rows, published: published.rows, comments: comments.rows };
@@ -145,28 +153,32 @@ export default async function Admin() {
       </section>
 
       <section aria-labelledby="com-t">
-        <h2 id="com-t">Comentários para revisar ({comments.length})</h2>
-        {comments.length === 0 && <p className="admin__empty">Nada pendente.</p>}
+        <h2 id="com-t">Comentários recentes ({comments.length})</h2>
+        <p className="admin__meta">Comentários saem publicados na hora. Remova os que expõem dados ou são spam.</p>
+        {comments.length === 0 && <p className="admin__empty">Nenhum comentário ainda.</p>}
         {comments.map((c) => (
           <article key={c.id} className="admin__card">
             <p className="admin__meta">
               Em <a href={`/problemas/${c.problem_id}`}>#{c.problem_id} {c.titulo}</a> · {c.autor || 'Anônimo'} ·{' '}
               {formatDate(c.created_at)}
+              {c.status === 'pendente' && <> · pendente</>}
             </p>
             <blockquote className="admin__original">{c.texto}</blockquote>
             <div className="admin__inline">
-              <form action={moderateComment}>
-                <input type="hidden" name="id" value={c.id} />
-                <input type="hidden" name="decisao" value="aprovado" />
-                <button type="submit" className="btn btn--ink btn--sm">
-                  Aprovar
-                </button>
-              </form>
+              {c.status === 'pendente' && (
+                <form action={moderateComment}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <input type="hidden" name="decisao" value="aprovado" />
+                  <button type="submit" className="btn btn--ink btn--sm">
+                    Publicar
+                  </button>
+                </form>
+              )}
               <form action={moderateComment}>
                 <input type="hidden" name="id" value={c.id} />
                 <input type="hidden" name="decisao" value="rejeitado" />
                 <button type="submit" className="btn btn--ghost-ink btn--sm">
-                  Rejeitar
+                  Remover
                 </button>
               </form>
             </div>

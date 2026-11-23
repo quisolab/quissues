@@ -19,6 +19,11 @@ const waitlistSchema = z.object({
 });
 
 const problemSchema = z.object({
+  titulo: z
+    .string()
+    .trim()
+    .min(5, { error: 'Dê um título com pelo menos 5 caracteres.' })
+    .max(140, { error: 'Use no máximo 140 caracteres.' }),
   ferramenta: z.enum(FERRAMENTAS, { error: 'Escolha a ferramenta.' }),
   problema: z
     .string()
@@ -74,6 +79,7 @@ export async function reportProblem(_prev: FormState, formData: FormData): Promi
   if (isBot(formData)) return { status: 'success', message: 'Recebemos o seu relato. Obrigado!' };
 
   const parsed = problemSchema.safeParse({
+    titulo: String(formData.get('titulo') ?? ''),
     ferramenta: formData.get('ferramenta'),
     problema: String(formData.get('problema') ?? ''),
     email: String(formData.get('email') ?? '').trim().toLowerCase(),
@@ -83,11 +89,11 @@ export async function reportProblem(_prev: FormState, formData: FormData): Promi
 
   try {
     if (!(await checkRateLimit('problem'))) return { status: 'error', message: RATE_LIMITED };
-    const { ferramenta, problema, email, autoriza } = parsed.data;
+    const { titulo, ferramenta, problema, email, autoriza } = parsed.data;
     await getPool().query(
-      `insert into problem_reports (ferramenta, problema, email, autoriza_publicar)
-       values ($1, $2, $3, $4)`,
-      [ferramenta, problema, email || null, autoriza],
+      `insert into problem_reports (titulo, ferramenta, problema, email, autoriza_publicar)
+       values ($1, $2, $3, $4, $5)`,
+      [titulo, ferramenta, problema, email || null, autoriza],
     );
     return {
       status: 'success',
@@ -124,15 +130,18 @@ async function publicProblemFrom(formData: FormData): Promise<number | null> {
   return id;
 }
 
+/** Marca ou desmarca "Aconteceu comigo também" (clicar de novo desfaz). */
 export async function voteProblem(_prev: FormState, formData: FormData): Promise<FormState> {
   try {
     const id = await publicProblemFrom(formData);
     if (!id) return { status: 'error', message: 'Problema não encontrado.' };
     if (!(await checkRateLimit('vote'))) return { status: 'error', message: RATE_LIMITED };
-    await getPool().query(
-      'insert into problem_votes (problem_id, voter_hash) values ($1, $2) on conflict do nothing',
-      [id, await voterHash(id)],
-    );
+    const hash = await voterHash(id);
+    const pool = getPool();
+    const removed = await pool.query('delete from problem_votes where problem_id = $1 and voter_hash = $2', [id, hash]);
+    if (!removed.rowCount) {
+      await pool.query('insert into problem_votes (problem_id, voter_hash) values ($1, $2) on conflict do nothing', [id, hash]);
+    }
     revalidatePath(`/problemas/${id}`);
     revalidatePath('/problemas');
     return { status: 'success' };
@@ -143,7 +152,7 @@ export async function voteProblem(_prev: FormState, formData: FormData): Promise
 }
 
 export async function commentProblem(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (isBot(formData)) return { status: 'success', message: 'Recebemos o seu comentário.' };
+  if (isBot(formData)) return { status: 'success', message: 'Comentário publicado. Obrigado por ajudar!' };
 
   const parsed = commentSchema.safeParse({
     autor: String(formData.get('autor') ?? ''),
@@ -155,15 +164,14 @@ export async function commentProblem(_prev: FormState, formData: FormData): Prom
     const id = await publicProblemFrom(formData);
     if (!id) return { status: 'error', message: 'Problema não encontrado.' };
     if (!(await checkRateLimit('comment'))) return { status: 'error', message: RATE_LIMITED };
-    await getPool().query('insert into problem_comments (problem_id, autor, texto) values ($1, $2, $3)', [
-      id,
-      parsed.data.autor || null,
-      parsed.data.texto,
-    ]);
-    return {
-      status: 'success',
-      message: 'Recebemos o seu comentário. Ele aparece aqui depois de revisado, normalmente em até um dia útil.',
-    };
+    // Publica na hora; a moderação pode remover depois em /admin.
+    await getPool().query(
+      `insert into problem_comments (problem_id, autor, texto, status) values ($1, $2, $3, 'aprovado')`,
+      [id, parsed.data.autor || null, parsed.data.texto],
+    );
+    revalidatePath(`/problemas/${id}`);
+    revalidatePath('/problemas');
+    return { status: 'success', message: 'Comentário publicado. Obrigado por ajudar!' };
   } catch (err) {
     console.error('[comment]', err);
     return { status: 'error', message: GENERIC_ERROR };

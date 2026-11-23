@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { connection } from 'next/server';
 import { getPool } from './db';
 import { clientIpHash } from './ratelimit';
@@ -49,11 +50,22 @@ export async function listPublicProblems(order: ProblemOrder = 'votos', limit = 
   return rows;
 }
 
-export async function getPublicProblem(id: number): Promise<PublicProblem | null> {
+export type ProblemDetail = PublicProblem & { voted: boolean };
+
+/**
+ * Problema + se o visitante já marcou, em uma consulta só.
+ * `cache` evita repetir a consulta entre generateMetadata e a página no mesmo request.
+ */
+export const getPublicProblem = cache(async (id: number): Promise<ProblemDetail | null> => {
   await connection();
-  const { rows } = await getPool().query<PublicProblem>(`${PUBLIC_SELECT} where ${PUBLIC_WHERE} and p.id = $1`, [id]);
+  const hash = await voterHash(id);
+  const { rows } = await getPool().query<ProblemDetail>(
+    `select q.*, exists(select 1 from problem_votes v where v.problem_id = q.id and v.voter_hash = $2) as voted
+       from (${PUBLIC_SELECT} where ${PUBLIC_WHERE} and p.id = $1) q`,
+    [id, hash],
+  );
   return rows[0] ?? null;
-}
+});
 
 export async function isPublicProblem(id: number): Promise<boolean> {
   const { rowCount } = await getPool().query(`select 1 from problem_reports p where ${PUBLIC_WHERE} and p.id = $1`, [id]);
@@ -75,15 +87,6 @@ export async function listApprovedComments(problemId: number): Promise<PublicCom
 /** Hash do visitante específico deste problema: não permite cruzar votos entre problemas. */
 export function voterHash(problemId: number): Promise<string> {
   return clientIpHash(`vote:${problemId}`);
-}
-
-export async function hasVoted(problemId: number): Promise<boolean> {
-  const hash = await voterHash(problemId);
-  const { rowCount } = await getPool().query(
-    'select 1 from problem_votes where problem_id = $1 and voter_hash = $2',
-    [problemId, hash],
-  );
-  return (rowCount ?? 0) > 0;
 }
 
 export const STATUS_LABEL: Record<ProblemStatus, string> = {

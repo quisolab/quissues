@@ -31,6 +31,21 @@ export function ProblemForm() {
       <h3 className="form__title" id="problema-t">Contar meu problema</h3>
 
       <div className="field">
+        <label htmlFor="titulo-problema">Resuma o problema em uma frase</label>
+        <input
+          id="titulo-problema"
+          name="titulo"
+          type="text"
+          required
+          minLength={5}
+          maxLength={140}
+          placeholder="Ex.: Cliente vê os pedidos dos outros trocando o número na URL"
+          aria-invalid={Boolean(err.titulo)}
+        />
+        {err.titulo && <p className="field__error">{err.titulo}</p>}
+      </div>
+
+      <div className="field">
         <label htmlFor="ferramenta">Com qual ferramenta você está construindo?</label>
         <select id="ferramenta" name="ferramenta" defaultValue="" required aria-invalid={Boolean(err.ferramenta)}>
           <option value="" disabled>

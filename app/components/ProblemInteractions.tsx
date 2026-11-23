@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, startTransition, type FormEvent } from 'react';
+import { useActionState, useEffect, useOptimistic, useRef, startTransition, type FormEvent } from 'react';
 import { voteProblem, commentProblem, followProblem, type FormState } from '@/app/actions';
 
 const initial: FormState = { status: 'idle' };
@@ -16,16 +16,33 @@ function submitWith(action: (data: FormData) => void) {
 
 export function VoteButton({ problemId, votes, voted }: { problemId: number; votes: number; voted: boolean }) {
   const [state, action, pending] = useActionState(voteProblem, initial);
-  const done = voted || state.status === 'success';
-  // Antes da revalidação chegar, já mostra o voto contado.
-  const shown = state.status === 'success' && !voted ? votes + 1 : votes;
+  // Mostra o clique na hora; a revalidação do servidor traz o número oficial logo depois.
+  const [view, toggle] = useOptimistic({ votes, voted }, (s) => ({
+    voted: !s.voted,
+    votes: Math.max(0, s.votes + (s.voted ? -1 : 1)),
+  }));
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    startTransition(() => {
+      toggle(null);
+      action(data);
+    });
+  }
 
   return (
-    <form action={action} onSubmit={submitWith(action)} className="vote">
+    <form action={action} onSubmit={onSubmit} className="vote">
       <input type="hidden" name="problemId" value={problemId} />
-      <button type="submit" className={`vote__btn${done ? ' vote__btn--on' : ''}`} disabled={done || pending} aria-pressed={done}>
-        <span className="vote__count">{shown}</span>
-        <span>{done ? 'Você também passou por isso' : 'Aconteceu comigo também'}</span>
+      <button
+        type="submit"
+        className={`vote__btn${view.voted ? ' vote__btn--on' : ''}`}
+        disabled={pending}
+        aria-pressed={view.voted}
+        title={view.voted ? 'Clique para desfazer' : undefined}
+      >
+        <span className="vote__count">{view.votes}</span>
+        <span>{view.voted ? 'Você também passou por isso' : 'Aconteceu comigo também'}</span>
       </button>
       {state.status === 'error' && state.message && (
         <p className="field__error" role="alert">
@@ -38,19 +55,23 @@ export function VoteButton({ problemId, votes, voted }: { problemId: number; vot
 
 export function CommentForm({ problemId }: { problemId: number }) {
   const [state, action, pending] = useActionState(commentProblem, initial);
+  const formRef = useRef<HTMLFormElement>(null);
   const err = state.fieldErrors ?? {};
 
-  if (state.status === 'success') {
-    return (
-      <div className="form form--light" role="status">
-        <h3 className="form__title">Comentar</h3>
-        <p className="form__success form__success--light">{state.message}</p>
-      </div>
-    );
-  }
+  // Comentário publicado: limpa o formulário para um próximo.
+  useEffect(() => {
+    if (state.status === 'success') formRef.current?.reset();
+  }, [state]);
 
   return (
-    <form action={action} onSubmit={submitWith(action)} className="form form--light" aria-labelledby="comentar-t" noValidate>
+    <form
+      ref={formRef}
+      action={action}
+      onSubmit={submitWith(action)}
+      className="form form--light"
+      aria-labelledby="comentar-t"
+      noValidate
+    >
       <h3 className="form__title" id="comentar-t">Comentar</h3>
       <input type="hidden" name="problemId" value={problemId} />
 
@@ -67,7 +88,7 @@ export function CommentForm({ problemId }: { problemId: number }) {
           aria-describedby="comentario-dica"
         />
         <p className="field__hint" id="comentario-dica">
-          Comentários passam por revisão antes de aparecer. Não cole senhas, chaves de API nem dados de clientes.
+          Seu comentário aparece na hora. Não cole senhas, chaves de API nem dados de clientes.
         </p>
         {err.texto && <p className="field__error">{err.texto}</p>}
       </div>
@@ -90,12 +111,17 @@ export function CommentForm({ problemId }: { problemId: number }) {
           {state.message}
         </p>
       )}
+      {state.status === 'success' && (
+        <p className="form__success form__success--light" role="status">
+          {state.message}
+        </p>
+      )}
 
       <p className="form__legal form__legal--light">
         Ao enviar, você concorda com a <a href="/privacidade">Política de Privacidade</a>.
       </p>
       <button type="submit" className="btn btn--ink form__submit" disabled={pending}>
-        {pending ? 'Enviando…' : 'Enviar comentário'}
+        {pending ? 'Publicando…' : 'Publicar comentário'}
       </button>
     </form>
   );

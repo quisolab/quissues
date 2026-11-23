@@ -601,6 +601,7 @@ a {
 }
 
 .form--dark {
+  color: var(--paper);
   background: var(--ink-2);
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
@@ -779,28 +780,6 @@ a {
   display: flex;
   flex-direction: column;
   gap: 32px;
-}
-
-.footer__cta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-sm);
-  padding: 28px;
-}
-
-.footer__cta p {
-  margin: 0;
-}
-
-.footer__cta strong {
-  display: block;
-  font-size: 18px;
-  color: var(--paper);
-  margin-bottom: 6px;
 }
 
 .footer__bottom {
@@ -1140,6 +1119,52 @@ a {
 
 .admin-login {
   border: 1px solid var(--hair);
+}
+
+/* Carregando */
+.loading {
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.loading__bar,
+.loading__block {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--paper-2) 0%, #e9e8e4 50%, var(--paper-2) 100%);
+  background-size: 200% 100%;
+  animation: loading-shimmer 1.2s ease-in-out infinite;
+}
+
+.loading__bar--short {
+  width: 160px;
+  height: 14px;
+}
+
+.loading__bar--title {
+  width: 70%;
+  height: 40px;
+}
+
+.loading__block {
+  height: 120px;
+}
+
+@keyframes loading-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading__bar,
+  .loading__block {
+    animation: none;
+  }
 }
 
 .admin .brand__name {

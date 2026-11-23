@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Nav, Footer } from '../../components/SiteChrome';
 import { VoteButton, CommentForm, FollowForm } from '../../components/ProblemInteractions';
@@ -6,7 +7,6 @@ import {
   STATUS_LABEL,
   formatDate,
   getPublicProblem,
-  hasVoted,
   listApprovedComments,
   parseProblemId,
 } from '@/lib/problems';
@@ -32,8 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Problema({ params }: Props) {
-  const p = await load(params);
-  const [comments, voted] = await Promise.all([listApprovedComments(p.id), hasVoted(p.id)]);
+  const id = parseProblemId((await params).id);
+  if (!id) notFound();
+  // Problema e comentários em paralelo: menos idas ao banco por página.
+  const [p, comments] = await Promise.all([getPublicProblem(id), listApprovedComments(id)]);
+  if (!p) notFound();
 
   return (
     <>
@@ -41,9 +44,9 @@ export default async function Problema({ params }: Props) {
       <main>
         <article className="section problem" aria-labelledby="problema-t">
           <div className="container problem__inner">
-            <a href="/problemas" className="problem__back">
+            <Link href="/problemas" className="problem__back">
               ← Todos os problemas
-            </a>
+            </Link>
             <div className="case__meta">
               <span className="case__num">#{p.id}</span>
               <span className="badge badge--outline">{p.ferramenta}</span>
@@ -62,7 +65,7 @@ export default async function Problema({ params }: Props) {
               ))}
             </div>
 
-            <VoteButton problemId={p.id} votes={p.votos} voted={voted} />
+            <VoteButton problemId={p.id} votes={p.votos} voted={p.voted} />
 
             <section className="comments" aria-labelledby="comentarios-t">
               <h2 id="comentarios-t">

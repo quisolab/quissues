@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Nav, Footer } from './components/SiteChrome';
 import { ProblemForm } from './components/ProblemForm';
 import { WaitlistForm } from './components/WaitlistForm';
@@ -48,9 +49,9 @@ export default async function Home() {
                 <a href="#participe" className="btn btn--accent">
                   Contar meu problema
                 </a>
-                <a href="/problemas" className="btn btn--ghost">
+                <Link href="/problemas" className="btn btn--ghost">
                   Ver problemas da comunidade
-                </a>
+                </Link>
               </div>
             </div>
 
@@ -201,7 +202,7 @@ export default async function Home() {
                   </h2>
                 </div>
                 <p>
-                  <a href="/problemas">Ver todos os problemas</a>
+                  <Link href="/problemas">Ver todos os problemas</Link>
                 </p>
               </div>
               <ul className="cases">
@@ -251,7 +252,7 @@ export default async function Home() {
                 Travou em algo que a IA criou? Conte para a gente.
               </h2>
               <p>
-                Com a sua autorização, publicamos o relato revisado em <a href="/problemas">Problemas</a>, onde outras pessoas
+                Com a sua autorização, publicamos o relato revisado em <Link href="/problemas">Problemas</Link>, onde outras pessoas
                 dizem se aconteceu com elas também e comentam como resolveram. Os mais comuns viram casos completos.
               </p>
             </div>

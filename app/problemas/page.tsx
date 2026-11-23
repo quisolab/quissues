@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Nav, Footer } from '../components/SiteChrome';
 import { ProblemCard } from '../components/ProblemCard';
 import { listPublicProblems, type ProblemOrder } from '@/lib/problems';
@@ -32,18 +33,18 @@ export default async function Problemas({ searchParams }: { searchParams: Promis
                   completos, com teste, correção e prompt pronto.
                 </p>
               </div>
-              <a href="/#participe" className="btn btn--ink btn--sm">
+              <Link href="/#participe" className="btn btn--ink btn--sm">
                 Contar meu problema
-              </a>
+              </Link>
             </div>
 
             <nav className="order-tabs" aria-label="Ordenar problemas">
-              <a href="/problemas" aria-current={order === 'votos' ? 'page' : undefined}>
+              <Link href="/problemas" aria-current={order === 'votos' ? 'page' : undefined}>
                 Mais comuns
-              </a>
-              <a href="/problemas?ordem=recentes" aria-current={order === 'recentes' ? 'page' : undefined}>
+              </Link>
+              <Link href="/problemas?ordem=recentes" aria-current={order === 'recentes' ? 'page' : undefined}>
                 Mais recentes
-              </a>
+              </Link>
             </nav>
 
             {problems.length > 0 ? (
