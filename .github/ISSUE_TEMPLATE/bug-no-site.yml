@@ -1,0 +1,51 @@
+name: Relatar bug no site
+description: Algo no site do Quissues não funciona ou aparece errado.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por avisar! Esta issue é pública: **não cole senhas, chaves, tokens nem dados pessoais**.
+
+        Quer contar um problema que a IA criou no **seu** app? Use o formulário do site, não esta issue.
+  - type: textarea
+    id: o-que-aconteceu
+    attributes:
+      label: O que aconteceu
+      description: O que você viu de errado.
+      placeholder: 'Ex.: cliquei em "Aconteceu comigo também" e o contador não mudou.'
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      description: Passo a passo para a gente ver o mesmo erro.
+      placeholder: |
+        1. Abra a página ...
+        2. Clique em ...
+        3. Veja o erro ...
+    validations:
+      required: true
+  - type: input
+    id: pagina
+    attributes:
+      label: Endereço da página
+      placeholder: 'Ex.: /problemas'
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador e aparelho
+      placeholder: 'Ex.: Chrome no Android, Safari no iPhone, Firefox no Windows'
+  - type: textarea
+    id: prints
+    attributes:
+      label: Prints ou mensagens de erro
+      description: Arraste imagens para cá. Apague dados pessoais antes.

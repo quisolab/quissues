@@ -4,6 +4,13 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import pg from 'pg';
 
+// Local: `node` não lê .env sozinho. Carrega .env.local/.env do mesmo jeito que o Next.
+// No Railway a variável já vem do ambiente e nada é carregado.
+if (!process.env.DATABASE_URL) {
+  const { default: nextEnv } = await import('@next/env');
+  nextEnv.loadEnvConfig(process.cwd(), true);
+}
+
 const url = process.env.DATABASE_URL;
 
 if (!url) {

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contar um problema que a IA criou no meu app
+    url: https://quissues.up.railway.app/#participe
+    about: Não precisa programar. Use o formulário do site; a moderação revisa antes de publicar.
