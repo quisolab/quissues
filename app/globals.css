@@ -992,6 +992,10 @@ a {
   color: var(--text-muted);
 }
 
+.empty__cta {
+  margin-top: 20px;
+}
+
 .problem-card__link {
   text-decoration: none;
 }

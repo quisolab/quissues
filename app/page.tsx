@@ -177,10 +177,14 @@ export default async function Home() {
               </ul>
             ) : (
               <div className="empty">
-                <h3>Os primeiros relatos estão chegando.</h3>
+                <h3>Seja a primeira pessoa a registrar um problema.</h3>
                 <p>
-                  Travou em algo que a IA criou? <a href="#participe">Conte para a gente</a> e ajude quem vem depois.
+                  Travou em algo que a IA criou? Conte para a gente: a moderação revisa o relato e publica aqui, para ajudar
+                  quem vem depois.
                 </p>
+                <a href="#participe" className="btn btn--ink btn--sm empty__cta">
+                  Contar meu problema
+                </a>
               </div>
             )}
           </div>
