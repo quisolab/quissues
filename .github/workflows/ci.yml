@@ -25,7 +25,7 @@ jobs:
       IP_HASH_SALT: valor-falso-so-para-o-build-do-ci
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
