@@ -58,7 +58,7 @@ export default async function Problemas({ searchParams }: { searchParams: Promis
                 <h2>Nenhum problema publicado ainda.</h2>
                 <p>
                   Os primeiros relatos estão em revisão. Travou em algo que a IA criou?{' '}
-                  <a href="/#participe">Conte para a gente</a> e ajude quem vem depois.
+                  <Link href="/#participe">Conte para a gente</Link> e ajude quem vem depois.
                 </p>
               </div>
             )}

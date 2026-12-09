@@ -19,19 +19,19 @@ export function Nav() {
       <nav className="container nav__inner" aria-label="Principal">
         <Brand />
         <div className="nav__links">
-          <a href="/#casos" className="nav__secondary">
+          <Link href="/#casos" className="nav__secondary">
             Casos
-          </a>
+          </Link>
           <Link href="/problemas">Problemas</Link>
-          <a href="/#como-funciona" className="nav__secondary">
+          <Link href="/#como-funciona" className="nav__secondary">
             Como funciona
-          </a>
-          <a href="/#participe" className="nav__secondary">
+          </Link>
+          <Link href="/#participe" className="nav__secondary">
             Enviar problema
-          </a>
-          <a href="/#lista" className="btn btn--accent btn--sm">
+          </Link>
+          <Link href="/#lista" className="btn btn--accent btn--sm">
             Receber casos
-          </a>
+          </Link>
         </div>
       </nav>
     </header>
