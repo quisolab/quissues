@@ -68,3 +68,7 @@ npm run dev
 - Rate limit de 5 envios por hora por IP em cada formulário (Caso 07).
 - Cabeçalhos de segurança: CSP, HSTS, `X-Frame-Options`, `nosniff`.
 - IP nunca é guardado; só um hash com sal, por 1 dia (LGPD).
+
+## Licença
+
+Código aberto sob a [licença MIT](LICENSE). © 2026 Quiso Lab (Quissumua Cardoso Soluções Tecnológicas LTDA).

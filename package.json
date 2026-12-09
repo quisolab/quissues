@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Quissues — falhas reais de quem desenvolve com IA, com teste, correção e prompt pronto. By Quiso Lab.",
+  "license": "MIT",
   "engines": {
     "node": ">=20.9.0"
   },
