@@ -1,0 +1,69 @@
+name: Sugerir novo caso
+description: Proponha uma falha comum de apps feitos com IA para virar caso completo.
+title: "[Caso] "
+labels: ["novo caso"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Todo caso tem quatro partes: **problema**, **teste rápido**, **correção** e **prompt pronto**.
+        Preencha o que souber; não precisa ter tudo. Use **dados fictícios** (URLs, chaves, nomes).
+        Veja antes a lista de casos na página inicial para não repetir um tema.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema
+      description: O sintoma do jeito que alguém pesquisaria no Google, e o que está por trás.
+      placeholder: 'Ex.: "Um cliente consegue ver os pedidos de outro trocando o número na URL."'
+    validations:
+      required: true
+  - type: dropdown
+    id: ferramentas
+    attributes:
+      label: Ferramentas onde isso costuma aparecer
+      multiple: true
+      options:
+        - Lovable
+        - Cursor
+        - Bolt
+        - v0
+        - Claude Code
+        - Copilot
+        - Outra
+  - type: dropdown
+    id: gravidade
+    attributes:
+      label: Gravidade
+      options:
+        - Crítica (vaza dados ou dá acesso indevido)
+        - Alta
+        - Média
+        - Baixa
+  - type: textarea
+    id: teste-rapido
+    attributes:
+      label: Teste rápido
+      description: Como a pessoa confirma em poucos minutos se o app dela tem o problema, e o que aparece se tiver.
+      render: shell
+  - type: textarea
+    id: correcao
+    attributes:
+      label: Correção
+      description: Passo a passo da correção. Código antes e depois, se tiver.
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Prompt pronto
+      description: O texto para colar na IA e corrigir, e se possível uma regra para o projeto não repetir o erro.
+  - type: textarea
+    id: referencias
+    attributes:
+      label: Referências
+      description: Links de documentação, threads ou artigos que ajudem a validar o caso.
+  - type: checkboxes
+    id: cuidados
+    attributes:
+      label: Cuidados
+      options:
+        - label: Usei só dados fictícios e não expus nenhum app real.
+          required: true

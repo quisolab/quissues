@@ -69,6 +69,11 @@ npm run dev
 - Cabeçalhos de segurança: CSP, HSTS, `X-Frame-Options`, `nosniff`.
 - IP nunca é guardado; só um hash com sal, por 1 dia (LGPD).
 
+## Como contribuir
+
+Dá para ajudar sem programar, contando um problema pelo formulário do site, ou com código, casos novos e relatos de
+bug. O passo a passo está no [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licença
 
 Código aberto sob a [licença MIT](LICENSE). © 2026 Quiso Lab (Quissumua Cardoso Soluções Tecnológicas LTDA).
