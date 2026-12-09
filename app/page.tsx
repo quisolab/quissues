@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { connection } from 'next/server';
 import { Nav, Footer } from './components/SiteChrome';
 import { ProblemForm } from './components/ProblemForm';
 import { WaitlistForm } from './components/WaitlistForm';
@@ -10,6 +11,8 @@ const FEATURED = getCase('01');
 const ALL_IN_PRODUCTION = CASES.every((c) => c.status === 'em_producao');
 
 async function latestProblems() {
+  // Fora do try: o Next usa um erro interno para marcar a página como dinâmica, e o catch não pode engoli-lo.
+  await connection();
   // A landing continua no ar mesmo se o banco estiver fora.
   try {
     return await listPublicProblems('votos', 6);
