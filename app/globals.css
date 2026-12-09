@@ -352,6 +352,13 @@ a {
   padding: 4px 8px;
 }
 
+/* Status neutro (ex.: "em produção") sobre fundo escuro. */
+.badge--muted {
+  color: var(--text-on-ink-2);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 4px 8px;
+}
+
 .badge--ink {
   background: var(--ink);
   color: var(--paper);
@@ -617,6 +624,12 @@ a {
 
 .cases-strip__list li:nth-child(odd) {
   padding-right: 24px;
+}
+
+.cases-strip__list .badge {
+  margin-left: auto;
+  align-self: flex-start;
+  flex: none;
 }
 
 .cases-strip__num {

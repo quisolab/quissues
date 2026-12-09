@@ -4,16 +4,10 @@ import { ProblemForm } from './components/ProblemForm';
 import { WaitlistForm } from './components/WaitlistForm';
 import { ProblemCard } from './components/ProblemCard';
 import { listPublicProblems } from '@/lib/problems';
+import { CASES, CASE_STATUS_LABEL, getCase } from '@/lib/cases';
 
-// Casos completos em produção: títulos curtos para a faixa da landing.
-const CASES: { num: string; title: string }[] = [
-  { num: '01', title: 'Banco aberto: RLS desativada no Supabase' },
-  { num: '02', title: 'Cliente A vê dados do cliente B trocando o ID na URL' },
-  { num: '03', title: 'Rota de admin protegida só na tela' },
-  { num: '04', title: 'Virar admin editando o token' },
-  { num: '05', title: 'Senha legível no banco e sessão que nunca expira' },
-  { num: '06', title: 'Chave da OpenAI ou da Anthropic exposta no navegador' },
-];
+const FEATURED = getCase('01');
+const ALL_IN_PRODUCTION = CASES.every((c) => c.status === 'em_producao');
 
 async function latestProblems() {
   // A landing continua no ar mesmo se o banco estiver fora.
@@ -56,9 +50,11 @@ export default async function Home() {
 
             <article className="issue-card" aria-label="Exemplo de caso">
               <div className="issue-card__meta">
-                <span className="issue-card__num">#01</span>
+                <span className="issue-card__num">#{FEATURED.num}</span>
                 <span className="badge badge--accent">CRÍTICA</span>
-                <span className="badge badge--ok">RESOLVIDO</span>
+                <span className={FEATURED.status === 'publicado' ? 'badge badge--ok' : 'badge badge--muted'}>
+                  {CASE_STATUS_LABEL[FEATURED.status].toUpperCase()}
+                </span>
               </div>
               <h2 className="issue-card__title">Qualquer um lê e altera meu banco no Supabase</h2>
               <p className="issue-card__symptom">
@@ -194,7 +190,7 @@ export default async function Home() {
         <section className="section section--ink cases-strip" id="casos" aria-labelledby="casos-t">
           <div className="container cases-strip__inner">
             <div className="cases-strip__copy">
-              <p className="kicker">Casos completos · em produção</p>
+              <p className="kicker">{ALL_IN_PRODUCTION ? 'Casos completos · em produção' : 'Casos completos'}</p>
               <h2 className="cases-strip__title" id="casos-t">
                 Os relatos mais comuns viram casos com teste, correção e prompt pronto.
               </h2>
@@ -207,6 +203,11 @@ export default async function Home() {
                 <li key={c.num}>
                   <span className="cases-strip__num">#{c.num}</span>
                   <span>{c.title}</span>
+                  {!ALL_IN_PRODUCTION && (
+                    <span className={c.status === 'publicado' ? 'badge badge--ok' : 'badge badge--muted'}>
+                      {CASE_STATUS_LABEL[c.status].toUpperCase()}
+                    </span>
+                  )}
                 </li>
               ))}
             </ol>
