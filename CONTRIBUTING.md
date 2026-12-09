@@ -83,9 +83,21 @@ As regras completas estão no [`AGENTS.md`](AGENTS.md). As principais:
 - **Formulários públicos:** validação com `zod` no servidor, campo-armadilha `website` contra robôs e `checkRateLimit`.
 - **Privacidade:** se passar a coletar algum dado novo, atualize `app/privacidade/page.tsx`.
 
+### Fluxo de trabalho
+
+- **Ninguém faz push direto na `main`.** Tudo entra por pull request, inclusive o trabalho dos mantenedores.
+- **Contribuidores externos trabalham por fork:** faça um fork, crie a branch no seu fork e abra o PR para a `main`
+  deste repositório.
+- **O PR só é mesclado com o CI passando** (lint, typecheck e build) **e todas as conversas resolvidas.**
+- **Merge por squash:** o PR vira um commit só na `main`, com o título do PR. A branch é apagada depois do merge.
+- **Nunca commite `.env` nem segredos.** O `.gitignore` já ignora `.env` e variações (`.env.local`,
+  `.env.production`...); só o `.env.example`, sem valores reais, vai para o repositório. Achou um segredo commitado?
+  Avise pelo canal privado do [SECURITY.md](SECURITY.md).
+- **Falha de segurança no próprio Quissues** não vira issue pública: siga o [SECURITY.md](SECURITY.md).
+
 ### Branch
 
-Crie a branch a partir da `main`, com um prefixo e um nome curto em português, com hífens:
+Crie a branch a partir da `main` atualizada, com um prefixo e um nome curto em português, com hífens:
 
 | Prefixo | Quando usar | Exemplo |
 | --- | --- | --- |
@@ -96,27 +108,37 @@ Crie a branch a partir da `main`, com um prefixo e um nome curto em português, 
 
 ### Commits
 
-- Mensagem **em português**, curta, dizendo o que o commit faz: `Adiciona busca na página de problemas`,
-  `Corrige contagem de votos repetidos`.
+Use o padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/): um tipo, dois-pontos e a
+descrição **em português**, curta, dizendo o que o commit faz.
+
+| Tipo | Quando usar | Exemplo |
+| --- | --- | --- |
+| `feat:` | Algo novo para quem usa o site | `feat: adiciona busca na página de problemas` |
+| `fix:` | Correção de bug | `fix: corrige contagem de votos repetidos` |
+| `docs:` | Só documentação | `docs: explica como rodar o banco com Docker` |
+| `chore:` | Manutenção, dependências, configuração, CI | `chore: atualiza o Next para 16.4.6` |
+
 - Um assunto por commit. Se precisar explicar o porquê, use o corpo da mensagem.
+- O **título do PR** segue o mesmo padrão, porque é ele que vira o commit na `main` no squash.
 - Sem rodapés de co-autoria de IA (`Co-Authored-By` de assistentes de código).
 
 ### Abrir um pull request
 
-1. Faça um fork do repositório (ou crie a branch direto, se tiver acesso).
+1. Externo: faça um fork. Com acesso ao repositório: crie a branch direto aqui.
 2. Antes de enviar, rode:
 
    ```bash
+   npm run lint
    npm run typecheck
    npm run build
    ```
 
-3. Abra o PR para a `main` e, na descrição, diga:
-   - **O que mudou** e **por quê** (link para a issue, se houver);
-   - **Como testar** (passo a passo curto);
-   - um print, se mudou algo na tela.
+3. Abra o PR para a `main`. O modelo de PR já traz as perguntas: **o que mudou**, **por quê**, **como testar** e o
+   checklist. Se mudou algo na tela, coloque um print.
 4. Mantenha o PR pequeno e focado. Se mudou o banco, avise no PR e confira que o `db/schema.sql` continua rodando de
    novo sem erro.
+5. O CI roda sozinho. PRs externos precisam da aprovação de um mantenedor; responda os comentários e marque as
+   conversas como resolvidas.
 
 Achou um bug mas não vai corrigir? Abra uma issue com o modelo **Relatar bug no site**.
 

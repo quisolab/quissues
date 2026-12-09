@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - **Gerenciador de pacotes: npm.** O lockfile oficial é `package-lock.json`; não commite `pnpm-lock.yaml` nem `yarn.lock`
   (o Railway escolhe o gerenciador pelo lockfile).
-- **Commits:** mensagens em português; nunca adicione o Claude (ou outra IA) como co-autor nem rodapés de atribuição.
+- **Commits:** Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`) com a descrição em português; nunca adicione o Claude (ou outra IA) como co-autor nem rodapés de atribuição.
 - **Textos do site em português do Brasil**, linguagem simples para vibe coders.
 - **Banco:** `db/schema.sql` é aplicado a cada `npm start` e precisa ser idempotente (`create ... if not exists`,
   `add column if not exists`). Consultas sempre parametrizadas, pelo servidor (`lib/db.ts`, `server-only`).
